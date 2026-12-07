@@ -74,8 +74,8 @@
     html.dark #libraryVerticalGrid .book-card h3 { color:#eaf3ea !important; }
     #libraryVerticalGrid .book-card p.font-medium { color:#1f4a2c !important; font-weight:600; font-size:.92rem; }
     html.dark #libraryVerticalGrid .book-card p.font-medium { color:#9bc29b !important; }
-    #libraryVerticalGrid .book-card p.line-clamp-2 { color:#4a5b50 !important; font-size:.92rem; line-height:1.85; }
-    html.dark #libraryVerticalGrid .book-card p.line-clamp-2 { color:#b9c9bd !important; }
+    #libraryVerticalGrid .book-card p.line-clamp-3 { color:#4a5b50 !important; font-size:.92rem; line-height:1.85; }
+    html.dark #libraryVerticalGrid .book-card p.line-clamp-3 { color:#b9c9bd !important; }
     #libraryVerticalGrid .book-card .badge-brand { background:#e4eedf !important; color:#1a4026 !important; }
     html.dark #libraryVerticalGrid .book-card .badge-brand { background:rgba(36,82,50,.25) !important; color:#a9cfa9 !important; }
     #libraryVerticalGrid .book-card .btn-brand { background:#1f4a2c !important; border-radius:14px; padding-top:.7rem; padding-bottom:.7rem; font-size:.95rem; }
@@ -204,6 +204,9 @@
     html.dark .hero-dots i { background:#3a5545; } html.dark .hero-dots i.on { background:#9bc29b; }
     @media (prefers-reduced-motion:reduce){ .hero-slide,.hero-count{animation:none;} }
     @media (max-width:640px){ .hero-next-title { font-size:1.5rem !important; } }
+    .book-blurb { background:#f1f6ee; border:1px solid #d5e2d1; border-right:4px solid #1f4a2c; border-radius:14px; padding:.75rem 1rem; }
+    .book-blurb-h { font-weight:800; color:#1f4a2c; margin-bottom:.25rem; font-size:.95rem; }
+    html.dark .book-blurb { background:#1a2a21; border-color:#2a3f33; border-right-color:#9bc29b; } html.dark .book-blurb-h { color:#9bc29b; }
     #weekly-circles { gap:1.4rem; }
     @media (max-width:699px){ .lib-bg { background-size:62% auto; } }
     html.dark {
@@ -1235,7 +1238,10 @@
             </div>
             <h4 id="modalBookTitle" class="font-amiri text-2xl sm:text-3xl font-bold theme-text leading-snug">عنوان الكتاب</h4>
             <p id="modalBookAuthor" class="text-sm sm:text-base theme-muted font-semibold mt-1">المؤلف</p>
-            <p id="modalBookSummary" class="text-sm sm:text-base theme-text mt-2.5 leading-7">ملخص الكتاب...</p>
+            <div class="book-blurb mt-3 text-right">
+              <div class="book-blurb-h"><span aria-hidden="true">❖</span> نبذة عن الكتاب</div>
+              <p id="modalBookSummary" class="text-sm sm:text-base theme-text leading-8">ملخص الكتاب...</p>
+            </div>
           </div>
         </div>
 
@@ -1883,7 +1889,7 @@
               </p>
             </div>
 
-            <p class="text-sm theme-muted leading-relaxed line-clamp-2">
+            <p class="text-sm theme-muted leading-relaxed line-clamp-3">
               ${book.shortSummary}
             </p>
           </div>
