@@ -207,6 +207,11 @@
     .book-blurb { background:#f1f6ee; border:1px solid #d5e2d1; border-right:4px solid #1f4a2c; border-radius:14px; padding:.75rem 1rem; }
     .book-blurb-h { font-weight:800; color:#1f4a2c; margin-bottom:.25rem; font-size:.95rem; }
     html.dark .book-blurb { background:#1a2a21; border-color:#2a3f33; border-right-color:#9bc29b; } html.dark .book-blurb-h { color:#9bc29b; }
+    .wa-preview { text-align:right; font-size:1.12rem; line-height:2.1; font-weight:500; }
+    #modalBookLoan { background:#efe6c4 !important; color:#4a3b0c !important; font-size:.9rem !important; }
+    html.dark #modalBookLoan { background:#3a3418 !important; color:#f0e2b0 !important; }
+    .loan-chip { display:inline-block; margin-top:.5rem; padding:.2rem .7rem; border-radius:999px; background:#efe6c4; color:#5b4a14; font-weight:700; font-size:.82rem; }
+    html.dark .loan-chip { background:#3a3418; color:#e9d9a8; }
     #weekly-circles { gap:1.4rem; }
     @media (max-width:699px){ .lib-bg { background-size:62% auto; } }
     html.dark {
@@ -1235,6 +1240,7 @@
               <span id="modalBookCategory" class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full badge-brand">تصنيف</span>
               <span id="modalBookPages" class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full theme-bg theme-muted border theme-border">320 صفحة</span>
               <span id="modalBookStatus" class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full">الحالة</span>
+              <span id="modalBookLoan" class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full badge-gold">مدة الاستعارة</span>
             </div>
             <h4 id="modalBookTitle" class="font-amiri text-2xl sm:text-3xl font-bold theme-text leading-snug">عنوان الكتاب</h4>
             <p id="modalBookAuthor" class="text-sm sm:text-base theme-muted font-semibold mt-1">المؤلف</p>
@@ -1311,7 +1317,7 @@
             <span class="text-sm sm:text-base font-bold theme-text">3. معاينة حية لرسالة واتساب الجاهزة:</span>
             <button type="button" onclick="copyWhatsAppMessageText()" class="text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">نسخ نص الرسالة</button>
           </div>
-          <div id="waPreviewBox" class="rounded-2xl p-4 text-sm sm:text-base whitespace-pre-line leading-7"
+          <div id="waPreviewBox" dir="rtl" class="rounded-2xl p-4 whitespace-pre-line wa-preview"
                style="background-color: var(--wa-bg); border: 1px solid var(--wa-border); color: var(--wa-text);">
           </div>
         </div>
@@ -1779,6 +1785,11 @@
       {"id": 28, "title": "معاني الأذكار", "author": "محمد صالح المنجد", "category": "الحديث والأذكار", "pages": "", "status": "available", "shortSummary": "يشرح معاني الأذكار الواردة في السنة، ليستحضرها القلب مع اللسان.", "fullSummary": "يشرح معاني الأذكار الواردة في السنة، ليستحضرها القلب مع اللسان.", "gradient": "linear-gradient(135deg, #6E6548 0%, #3E3826 100%)", "goldAccent": "#F5E6C4", "img": "c_28.jpg"}
     ];
 
+    // مدة الاستعارة: أسبوع للكتب الصغيرة، أسبوعان للكتب الكبيرة (عدّل القائمة حسب حجم النسخة الفعلية)
+    const LONG_LOAN_IDS = [7, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 23, 27];
+    booksCatalog.forEach(b => { b.loanDays = LONG_LOAN_IDS.includes(b.id) ? 14 : 7; });
+    function loanLabel(b) { return b.loanDays >= 14 ? "أسبوعان" : "أسبوع واحد"; }
+
     // ---------------- 8. التنقل بين التبويبات الثلاثة (صفحة رئيسية / الحلقات / استعارة الكتب) ----------------
     let selectedCategory = "الكل";
     let activeBookForBorrow = null;
@@ -1892,6 +1903,7 @@
             <p class="text-sm theme-muted leading-relaxed line-clamp-3">
               ${book.shortSummary}
             </p>
+            <p class="loan-chip">⏱ مدة الاستعارة: ${loanLabel(book)}</p>
           </div>
 
           <button type="button"
@@ -2114,6 +2126,7 @@
       document.getElementById("modalBookCategory").textContent = book.category;
       { const pg = document.getElementById("modalBookPages"); pg.textContent = book.pages || ""; pg.style.display = book.pages ? "" : "none"; }
       document.getElementById("modalBookTitle").textContent = book.title;
+      document.getElementById("modalBookLoan").textContent = "⏱ مدة الاستعارة: " + loanLabel(book);
       document.getElementById("modalBookAuthor").textContent = book.author;
       document.getElementById("modalBookSummary").textContent = book.fullSummary;
 
@@ -2149,19 +2162,20 @@
       const pickupMethod = document.querySelector('input[name="pickupOption"]:checked').value;
       const orderType = activeBookForBorrow.status === "available" ? "طلب استعارة كتاب" : "طلب حجز مسبق لكتاب";
 
-      let msg = `السلام عليكم ورحمة الله وبركاته 🌿\n`;
-      msg += `مكتبة *على بصيرة* الوقفية\n\n`;
-      msg += `• *نوع الطلب:* ${orderType}\n`;
-      msg += `• *اسم الكتاب:* ${activeBookForBorrow.title}\n`;
+      const R = "\u200F";
+      let msg = `${R}السلام عليكم ورحمة الله وبركاته\n`;
+      msg += `${R}مكتبة *على بصيرة* الوقفية\n\n`;
+      msg += `${R}*نوع الطلب:* ${orderType}\n`;
+      msg += `${R}*اسم الكتاب:* ${activeBookForBorrow.title}\n`;
+      msg += `${R}*مدة الاستعارة:* ${loanLabel(activeBookForBorrow)}\n`;
       if (borrowerName) {
-        msg += `• *اسم المستعير:* ${borrowerName}\n`;
+        msg += `${R}*اسم المستعير:* ${borrowerName}\n`;
       }
       if (borrowerPhone) {
-        msg += `• *رقم التواصل:* ${borrowerPhone}\n`;
+        msg += `${R}*رقم التواصل:* ${R}${borrowerPhone}${R}\n`;
       }
-      msg += `• *طريقة الاستلام:* ${pickupMethod}\n`;
-      msg += `\nنتفق على المبلغ وطريقة الدفع والتسليم هنا بإذن الله.\n\n`;
-      msg += `جزاكم الله خيراً ونفع بكم.`;
+      msg += `${R}*طريقة الاستلام:* ${pickupMethod}\n\n`;
+      msg += `${R}جزاكم الله خيراً ونفع بكم.`;
       return msg;
     }
 
