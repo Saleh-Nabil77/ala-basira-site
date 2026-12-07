@@ -1271,50 +1271,15 @@
           </div>
         </div>
 
-        <!-- الخطوة 3: دفع التأمين عبر رمز QR -->
-        <div class="p-4 sm:p-5 rounded-2xl theme-card-alt">
-          <div class="flex flex-col sm:flex-row items-center gap-4">
-            <!-- ضع هنا صورة رمز QR الدفع الحقيقي بدل هذا الرمز التوضيحي -->
-            <div class="bg-white p-2.5 rounded-2xl border border-gray-200 flex-shrink-0 text-center">
-              <svg class="w-24 h-24 text-gray-900" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M10 10h25v25H10V10zm4 4v17h17V14H14zm4 4h9v9h-9v-9z"/>
-                <path d="M65 10h25v25H65V10zm4 4v17h17V14H69zm4 4h9v9h-9v-9z"/>
-                <path d="M10 65h25v25H10V65zm4 4v17h17V69H14zm4 4h9v9h-9v-9z"/>
-                <rect x="42" y="12" width="5" height="5"/><rect x="52" y="12" width="6" height="5"/>
-                <rect x="42" y="22" width="10" height="5"/><rect x="47" y="30" width="5" height="8"/>
-                <rect x="12" y="42" width="8" height="5"/><rect x="25" y="42" width="5" height="10"/>
-                <rect x="35" y="45" width="12" height="5"/><rect x="52" y="42" width="6" height="12"/>
-                <rect x="65" y="42" width="10" height="5"/><rect x="80" y="45" width="8" height="8"/>
-                <rect x="15" y="54" width="6" height="5"/><rect x="42" y="58" width="8" height="6"/>
-                <rect x="55" y="62" width="5" height="12"/><rect x="65" y="65" width="12" height="5"/>
-                <rect x="82" y="62" width="6" height="10"/><rect x="42" y="72" width="6" height="16"/>
-                <rect x="54" y="80" width="14" height="6"/><rect x="74" y="78" width="14" height="10"/>
-                <circle cx="50" cy="50" r="8" fill="#1f4a2c"/>
-                <circle cx="50" cy="50" r="3.5" fill="#FFFFFF"/>
-              </svg>
-              <span class="block text-xs font-bold text-gray-700 mt-1">رمز QR للدفع</span>
-            </div>
-
-            <div class="flex-grow text-center sm:text-right space-y-2">
-              <span class="inline-block text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full badge-gold">
-                3. دفع التأمين (QR)
-              </span>
-              <h5 class="text-sm sm:text-base font-bold theme-text">تأمين رمزي (20 ر.س) يُسترد كاملاً عند إرجاع الكتاب</h5>
-              <p class="text-sm theme-muted leading-relaxed">
-                امسح الرمز وادفع التأمين، ثم أرسل الطلب عبر واتساب — يكفي أن تذكر في الرسالة أنك دفعت.
-              </p>
-              <label class="inline-flex items-center gap-2 pt-1 text-sm sm:text-base font-bold theme-text cursor-pointer select-none">
-                <input type="checkbox" id="depositPaidCheck" onchange="refreshWhatsAppPreview()" class="w-4 h-4 accent-[#1f4a2c]">
-                <span>دفعتُ التأمين عبر الرمز</span>
-              </label>
-            </div>
-          </div>
+        <!-- ملاحظة: الدفع والاتفاق عبر واتساب -->
+        <div class="p-4 rounded-2xl theme-card-alt text-sm sm:text-base leading-relaxed theme-text">
+          نتفق معك على المبلغ وطريقة الدفع والتسليم عبر واتساب بعد إرسال الطلب.
         </div>
 
         <!-- الخطوة 4: معاينة حية لرسالة واتساب الجاهزة -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm sm:text-base font-bold theme-text">4. معاينة حية لرسالة واتساب الجاهزة:</span>
+            <span class="text-sm sm:text-base font-bold theme-text">3. معاينة حية لرسالة واتساب الجاهزة:</span>
             <button type="button" onclick="copyWhatsAppMessageText()" class="text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">نسخ نص الرسالة</button>
           </div>
           <div id="waPreviewBox" class="rounded-2xl p-4 text-sm sm:text-base whitespace-pre-line leading-7"
@@ -2153,7 +2118,6 @@
       const borrowerName = document.getElementById("borrowerNameInput").value.trim();
       const borrowerPhone = document.getElementById("borrowerPhoneInput").value.trim();
       const pickupMethod = document.querySelector('input[name="pickupOption"]:checked').value;
-      const depositPaid = document.getElementById("depositPaidCheck")?.checked || false;
       const orderType = activeBookForBorrow.status === "available" ? "طلب استعارة كتاب" : "طلب حجز مسبق لكتاب";
 
       let msg = `السلام عليكم ورحمة الله وبركاته 🌿\n`;
@@ -2167,9 +2131,7 @@
         msg += `• *رقم التواصل:* ${borrowerPhone}\n`;
       }
       msg += `• *طريقة الاستلام:* ${pickupMethod}\n`;
-      msg += depositPaid
-        ? `• *التأمين:* تم الدفع عبر رمز QR ✅\n\n`
-        : `• *التأمين:* لم يتم الدفع بعد\n\n`;
+      msg += `\nنتفق على المبلغ وطريقة الدفع والتسليم هنا بإذن الله.\n\n`;
       msg += `جزاكم الله خيراً ونفع بكم.`;
       return msg;
     }
@@ -2196,7 +2158,6 @@
         "الاسم": document.getElementById("borrowerNameInput").value.trim() || "-",
         "رقم الجوال": document.getElementById("borrowerPhoneInput").value.trim() || "-",
         "طريقة الاستلام": pickup ? pickup.value : "-",
-        "التأمين": document.getElementById("depositPaidCheck")?.checked ? "تم الدفع" : "لم يتم الدفع بعد",
         "الوقت": new Date().toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur" }),
         "الموقع": location.hostname
       };
