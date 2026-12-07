@@ -191,6 +191,19 @@
     #tab-view-home .circle-panel button.text-\[\#1f4a2c\] { color:#1f4a2c !important; }
     html.dark #tab-view-home .circle-panel button.text-\[\#1f4a2c\] { color:#9bc29b !important; }
     @media (max-width:640px){ .home-verse { font-size:1.55rem !important; } }
+    .hero-rot { position:relative; min-width:0; flex:1; min-height:150px; }
+    .hero-slide { display:none; animation:heroIn .8s ease both; }
+    .hero-slide.is-on { display:block; }
+    @keyframes heroIn { from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;} }
+    .hero-next-title { font-size:1.9rem !important; line-height:1.6 !important; }
+    .hero-count { display:inline-block; margin-top:.5rem; padding:.25rem .9rem; border-radius:999px; background:#1f4a2c; color:#e9d9a8; font-weight:700; font-size:.95rem; animation:heroPulse 2.2s ease-in-out infinite; }
+    @keyframes heroPulse { 0%,100%{box-shadow:0 0 0 0 rgba(31,74,44,.45);} 50%{box-shadow:0 0 0 9px rgba(31,74,44,0);} }
+    .hero-dots { display:flex; gap:6px; margin-top:.8rem; }
+    .hero-dots i { width:8px; height:8px; border-radius:50%; background:#b9cdb6; transition:all .3s; }
+    .hero-dots i.on { width:22px; border-radius:6px; background:#1f4a2c; }
+    html.dark .hero-dots i { background:#3a5545; } html.dark .hero-dots i.on { background:#9bc29b; }
+    @media (prefers-reduced-motion:reduce){ .hero-slide,.hero-count{animation:none;} }
+    @media (max-width:640px){ .hero-next-title { font-size:1.5rem !important; } }
     #weekly-circles { gap:1.4rem; }
     @media (max-width:699px){ .lib-bg { background-size:62% auto; } }
     html.dark {
@@ -660,10 +673,22 @@
           <div class="lib-hero-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2z M12 6.5v14"/></svg>
           </div>
-          <div>
-            <p class="lib-hero-kicker">حلقات علمية أسبوعية ومكتبة وقفية للاستعارة</p>
-            <h1 class="lib-hero-title home-verse">﴿قُلْ هَٰذِهِ سَبِيلِي أَدْعُو إِلَى اللَّهِ ۚ <span>عَلَىٰ بَصِيرَةٍ</span>﴾</h1>
-            <p class="lib-hero-desc">اجلس بنا نؤمن ساعة: مجالس علم أسبوعية، ومكتبة وقفية تستعير منها مجاناً.</p>
+          <div class="hero-rot" id="heroRot" aria-live="polite">
+            <p class="lib-hero-kicker" id="heroKicker">حلقات علمية أسبوعية ومكتبة وقفية للاستعارة</p>
+            <div class="hero-slide is-on" data-k="حلقات علمية أسبوعية ومكتبة وقفية للاستعارة">
+              <h1 class="lib-hero-title home-verse">﴿قُلْ هَٰذِهِ سَبِيلِي أَدْعُو إِلَى اللَّهِ ۚ <span>عَلَىٰ بَصِيرَةٍ</span>﴾</h1>
+              <p class="lib-hero-desc">اجلس بنا نؤمن ساعة: مجالس علم أسبوعية، ومكتبة وقفية تستعير منها مجاناً.</p>
+            </div>
+            <div class="hero-slide" data-k="📢 الحلقة القادمة" id="heroNext">
+              <h2 class="lib-hero-title hero-next-title" id="heroNextTitle"></h2>
+              <p class="lib-hero-desc" id="heroNextDesc"></p>
+              <span class="hero-count" id="heroNextCount"></span>
+            </div>
+            <div class="hero-slide" data-k="🌿 ثم بعدها" id="heroThen">
+              <h2 class="lib-hero-title hero-next-title" id="heroThenTitle"></h2>
+              <p class="lib-hero-desc" id="heroThenDesc"></p>
+            </div>
+            <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
           </div>
         </div>
       </div>
@@ -860,7 +885,6 @@
             </div>
             <div class="flex items-center justify-between gap-3 py-3 border-t border-b theme-border">
               <span class="text-sm theme-muted leading-relaxed">📝 محاور القراءة والفوائد للدرس القادم</span>
-              <button type="button" onclick="openPrepModal('sahaba')" class="flex-shrink-0 text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">ملخص التحضير ←</button>
             </div>
           </div>
         </article>
@@ -886,7 +910,6 @@
             </div>
             <div class="flex items-center justify-between gap-3 py-3 border-t border-b theme-border">
               <span class="text-sm theme-muted leading-relaxed">📝 الآيات المقررة ومحاور التدبر</span>
-              <button type="button" onclick="openPrepModal('tafseer')" class="flex-shrink-0 text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">ملخص التحضير ←</button>
             </div>
           </div>
         </article>
@@ -2393,6 +2416,35 @@
       function update(){ bg.style.setProperty("--bgy", (-window.scrollY * 0.5) + "px"); ticking = false; }
       window.addEventListener("scroll", function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     })();
+
+  // ---- بانر الحلقة القادمة المتحرك (تلقائي) ----
+  (function(){
+    const CIRCLES=[
+      {d:2,name:"حلقة الصحابة",when:"بعد صلاة المغرب",place:"مصلى ميلانا",h:19},
+      {d:5,name:"حلقة التفسير",when:"بعد صلاة العشاء",place:"مسجد الجامعة",h:20}
+    ];
+    function dayWord(n){return n===0?"اليوم":n===1?"غداً":n===2?"بعد يومين":"بعد "+n+" أيام";}
+    const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    function info(c){
+      const now=new Date(); let n=(c.d-now.getDay()+7)%7;
+      if(n===0 && now.getHours()>=c.h+2) n=7;
+      return {c:c,n:n};
+    }
+    function fill(){
+      const a=CIRCLES.map(info).sort((x,y)=>x.n-y.n), f=a[0], g=a[1];
+      const set=(id,t)=>{const e=document.getElementById(id); if(e) e.textContent=t;};
+      set("heroNextTitle",f.c.name+" — "+DAYS[f.c.d]+" "+f.c.when);
+      set("heroNextDesc","في "+f.c.place+"، ونرجو حضوركم ومشاركتكم بإذن الله.");
+      set("heroNextCount",f.n===0?"⏳ تُقام اليوم":"⏳ "+dayWord(f.n));
+      set("heroThenTitle",g.c.name+" — "+DAYS[g.c.d]+" "+g.c.when);
+      set("heroThenDesc","في "+g.c.place+" · "+dayWord(g.n));
+    }
+    fill();
+    const slides=[...document.querySelectorAll("#heroRot .hero-slide")], dots=[...document.querySelectorAll("#heroRot .hero-dots i")], k=document.getElementById("heroKicker");
+    if(!slides.length) return; let i=0;
+    function show(j){slides.forEach((s,x)=>s.classList.toggle("is-on",x===j)); dots.forEach((d,x)=>d.classList.toggle("on",x===j)); if(k) k.textContent=slides[j].dataset.k;}
+    setInterval(function(){ if(document.hidden) return; i=(i+1)%slides.length; fill(); show(i); }, 6000);
+  })();
 </script>
 </body>
 </html>
