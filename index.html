@@ -739,10 +739,6 @@
             <span class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full badge-gold">الدرس القادم</span>
             <span id="nextLessonTitle" class="text-sm sm:text-base font-bold theme-text">حلقة الصحابة — الثلاثاء بعد صلاة المغرب مباشرة</span>
           </div>
-          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
-            <span id="nextLessonSubtitle" class="theme-muted">التحضير من كتاب: صور من حياة الصحابة</span>
-            <button type="button" id="nextLessonPrepBtn" onclick="openPrepModal('sahaba')" class="font-bold text-[#1f4a2c] hover:underline cursor-pointer">نقاط التحضير ←</button>
-          </div>
         </div>
 
         <div class="text-center space-y-4 pt-2">
@@ -758,7 +754,7 @@
               <svg id="groupsToggleChevron" class="w-4 h-4 theme-muted transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <button type="button" onclick="switchMainTab('circles')" class="text-sm sm:text-base font-bold text-[#1f4a2c] hover:underline cursor-pointer">
-              تفاصيل الحلقات ومراجع التحضير ←
+              تفاصيل الحلقات ←
             </button>
           </div>
         </div>
@@ -862,8 +858,7 @@
           <div>
             <p class="lib-hero-kicker">مجالسنا الأسبوعية</p>
             <h2 class="lib-hero-title">الحلقات العلمية</h2>
-            <p class="lib-hero-sub">ومراجع التحضير</p>
-            <p class="lib-hero-desc">مواعيد مجالسنا الثابتة كل أسبوع، مع مراجع التحضير للدرس القادم ومفكرة لتدوين الفوائد.</p>
+            <p class="lib-hero-desc">مواعيد مجالسنا الثابتة كل أسبوع، ومفكرة لتدوين الفوائد.</p>
           </div>
         </div>
       </div>
@@ -889,13 +884,10 @@
           <p class="text-sm sm:text-base theme-muted leading-7">مدارسة عطرة في سير صحابة رسول الله ﷺ ومواقفهم الإيمانية والتربوية واستلهام الدروس العملية منها.</p>
 
           <div class="pt-2">
-            <div class="text-sm font-bold theme-text mb-1.5"><span class="text-[#1f4a2c]">❖</span> مراجع التحضير للدرس القادم</div>
-            <div class="flex items-center justify-between gap-3 py-3 border-t theme-border">
+            <div class="text-sm font-bold theme-text mb-1.5"><span class="text-[#1f4a2c]">❖</span> كتاب الحلقة</div>
+            <div class="flex items-center justify-between gap-3 py-3 border-t border-b theme-border">
               <span class="text-sm theme-muted leading-relaxed">📖 «صور من حياة الصحابة» — د. عبد الرحمن رأفت الباشا</span>
               <button type="button" onclick="openBorrowModal(2)" class="flex-shrink-0 text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">استعارة الكتاب ←</button>
-            </div>
-            <div class="flex items-center justify-between gap-3 py-3 border-t border-b theme-border">
-              <span class="text-sm theme-muted leading-relaxed">📝 محاور القراءة والفوائد للدرس القادم</span>
             </div>
           </div>
         </article>
@@ -914,13 +906,10 @@
           <p class="text-sm sm:text-base theme-muted leading-7">تأمل وتدبر في آيات القرآن الكريم وفهم معانيها وهداياتها بأسلوب ميسر يربط التفسير بالعمل.</p>
 
           <div class="pt-2">
-            <div class="text-sm font-bold theme-text mb-1.5"><span class="text-[#1f4a2c]">❖</span> مراجع التحضير للدرس القادم</div>
-            <div class="flex items-center justify-between gap-3 py-3 border-t theme-border">
+            <div class="text-sm font-bold theme-text mb-1.5"><span class="text-[#1f4a2c]">❖</span> كتاب الحلقة</div>
+            <div class="flex items-center justify-between gap-3 py-3 border-t border-b theme-border">
               <span class="text-sm theme-muted leading-relaxed">📖 «تيسير الكريم الرحمن» — للشيخ عبد الرحمن السعدي</span>
               <button type="button" onclick="openBorrowModal(1)" class="flex-shrink-0 text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">استعارة الكتاب ←</button>
-            </div>
-            <div class="flex items-center justify-between gap-3 py-3 border-t border-b theme-border">
-              <span class="text-sm theme-muted leading-relaxed">📝 الآيات المقررة ومحاور التدبر</span>
             </div>
           </div>
         </article>
@@ -1102,28 +1091,7 @@
     </div>
   </div>
 
-  <!-- ==================== 6. نافذة ملخص التحضير للحلقة ==================== -->
-  <div id="prepModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs" role="dialog" aria-modal="true">
-    <div class="theme-card w-full max-w-lg max-h-[88vh] rounded-3xl overflow-hidden flex flex-col animate-view">
-      <div class="theme-card-alt px-5 py-4 border-b theme-border flex items-center justify-between">
-        <div>
-          <span id="prepBadge" class="text-xs sm:text-sm font-bold px-3 py-0.5 rounded-full badge-brand">تحضير الحلقة</span>
-          <h3 id="prepTitle" class="font-bold text-lg sm:text-xl theme-text mt-1">عنوان الملخص</h3>
-        </div>
-        <button type="button" onclick="closeModal('prepModal')" class="w-9 h-9 rounded-full theme-bg theme-text border theme-border flex items-center justify-center text-sm font-bold cursor-pointer">✕</button>
-      </div>
-
-      <div id="prepBody" class="p-5 sm:p-6 overflow-y-auto custom-scrollbar text-sm sm:text-base theme-text whitespace-pre-line leading-7">
-      </div>
-
-      <div class="theme-card-alt px-5 py-4 border-t theme-border flex items-center justify-between">
-        <button type="button" onclick="copyPrepSummary()" class="text-sm font-bold text-[#1f4a2c] hover:underline cursor-pointer">نسخ ملخص التحضير</button>
-        <button type="button" onclick="closeModal('prepModal')" class="px-5 py-2.5 rounded-xl btn-brand text-sm sm:text-base font-bold cursor-pointer">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 8. نافذة التبرع بالكتب والتطوع ==================== -->
+<!-- ==================== 8. نافذة التبرع بالكتب والتطوع ==================== -->
   <div id="contributeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-xs" role="dialog" aria-modal="true">
     <div class="theme-card w-full max-w-md rounded-3xl overflow-hidden animate-view">
       <div class="theme-card-alt px-5 py-4 border-b theme-border flex items-center justify-between">
@@ -1607,62 +1575,13 @@
     function updateNextLessonAnnouncement() {
       const todayDay = new Date().getDay(); // 0=الأحد .. 2=الثلاثاء .. 5=الجمعة
       const titleEl = document.getElementById("nextLessonTitle");
-      const subEl = document.getElementById("nextLessonSubtitle");
-      const btnEl = document.getElementById("nextLessonPrepBtn");
-
-      if (!titleEl || !subEl || !btnEl) return;
+      if (!titleEl) return;
 
       if (todayDay >= 3 && todayDay <= 5) {
         titleEl.textContent = "حلقة التفسير — الجمعة بعد صلاة العشاء مباشرة";
-        subEl.textContent = "التحضير من كتاب: تيسير الكريم الرحمن في تفسير كلام المنان";
-        btnEl.setAttribute("onclick", "openPrepModal('tafseer')");
       } else {
         titleEl.textContent = "حلقة الصحابة — الثلاثاء بعد صلاة المغرب مباشرة";
-        subEl.textContent = "التحضير من كتاب: صور من حياة الصحابة";
-        btnEl.setAttribute("onclick", "openPrepModal('sahaba')");
       }
-    }
-
-    // ---------------- 5. ملخصات التحضير للحلقات ----------------
-    const prepSummaries = {
-      sahaba: {
-        badge: "تحضير حلقة الصحابة • الثلاثاء بعد المغرب",
-        title: "نقاط التحضير: مواقف من حياة الصحابة رضي الله عنهم",
-        body: `📖 المرجع المعتمد: كتاب «صور من حياة الصحابة» — د. عبد الرحمن رأفت الباشا\n\n` +
-              `أبرز محاور القراءة للدرس القادم:\n` +
-              `1. أثر التربية النبوية في صناعة جيل الصحابة وبناء الهمم العالية.\n` +
-              `2. مواقف الصدق والثبات والتضحية في نصرة الدين ونشر الخير.\n` +
-              `3. التآخي والإيثار بين المهاجرين والأنصار وتطبيقاته في حياتنا اليومية.\n` +
-              `4. أسئلة للتأمل والمناقشة في المجلس:\n` +
-              `   • ما أبرز خلق عملي يمكننا تطبيقه هذا الأسبوع من سيرة الصحابة؟\n` +
-              `   • كيف نوازن بين طلب العلم والعمل الدعوي والاجتماعي؟`
-      },
-      tafseer: {
-        badge: "تحضير حلقة التفسير • الجمعة بعد العشاء",
-        title: "نقاط التحضير: تدبر الآيات المقررة من تفسير السعدي",
-        body: `📖 المرجع المعتمد: «تيسير الكريم الرحمن في تفسير كلام المنان» — للشيخ عبد الرحمن السعدي\n\n` +
-              `أبرز محاور التدبر والاستنباط للدرس القادم:\n` +
-              `1. قراءة الآيات المقررة بتأنٍّ وفهم السياق العام للمقطع القرآني.\n` +
-              `2. الوقوف مع معاني الكلمات المفتاحية وربطها بأسماء الله الحسنى وصفاته.\n` +
-              `3. استخراج الهدايات الإيمانية والعملية التي أشار إليها الشيخ السعدي رحمه الله.\n` +
-              `4. خطوات مقترحة للتحضير المسبق:\n` +
-              `   • تدوين فائدة أو آية استوقفتك لمشاركتها في المجلس.\n` +
-              `   • مراجعة ما سبق مدارسته في الحلقة الماضية لربط المعاني.`
-      }
-    };
-
-    function openPrepModal(lessonKey) {
-      const data = prepSummaries[lessonKey] || prepSummaries.sahaba;
-      document.getElementById("prepBadge").textContent = data.badge;
-      document.getElementById("prepTitle").textContent = data.title;
-      document.getElementById("prepBody").textContent = data.body;
-      openModal("prepModal");
-    }
-
-    function copyPrepSummary() {
-      const title = document.getElementById("prepTitle").textContent;
-      const body = document.getElementById("prepBody").textContent;
-      copyToClipboard(`${title}\n\n${body}`, "تم نسخ ملخص التحضير بنجاح");
     }
 
     // ---------------- 6. مفكرة فوائد الحلقات وتصدير الملف النصي (.txt) ----------------
@@ -2384,7 +2303,7 @@
     }
 
     // ---------------- 14. دوال مساعدة للتحكم بالنوافذ والنسخ والإشعارات ----------------
-    const allModalIds = ["eventsModal", "prepModal", "contributeModal", "feedbackModal", "borrowModal"];
+    const allModalIds = ["eventsModal", "contributeModal", "feedbackModal", "borrowModal"];
 
     function hasAnyOpenModal() {
       return allModalIds.some(id => {
