@@ -2285,23 +2285,19 @@
       const orderType = activeBookForBorrow.status === "available" ? "طلب استعارة كتاب" : "طلب حجز مسبق لكتاب";
 
       const R = "\u200F";
-      let msg = `${R}السلام عليكم ورحمة الله وبركاته\n`;
-      msg += `${R}مكتبة *على بصيرة* الوقفية\n\n`;
-      msg += `${R}*نوع الطلب:* ${orderType}\n`;
-      msg += `${R}*اسم الكتاب:* ${activeBookForBorrow.title}\n`;
-      msg += `${R}*مدة الاستعارة:* ${loanLabel(activeBookForBorrow)}\n`;
-      if (borrowerName) {
-        msg += `${R}*اسم المستعير:* ${borrowerName}\n`;
-      }
-      if (borrowerPhone) {
-        msg += `${R}*رقم التواصل:* ${R}${borrowerPhone}${R}\n`;
-      }
-      msg += `${R}*طريقة الاستلام:* ${pickupMethod}\n`;
       const ld = loanDates(activeBookForBorrow);
-      msg += `${R}*تاريخ الطلب:* ${fmtDate(new Date())}\n`;
-      msg += `${R}*بداية الاستعارة:* ${fmtDate(ld.start)} (من ${ld.circle.name})\n`;
-      msg += `${R}*موعد الإرجاع:* ${fmtDate(ld.ret)}\n\n`;
-      msg += `${R}جزاكم الله خيراً ونفع بكم.`;
+      let msg = `${R}السلام عليكم ورحمة الله وبركاته 🌿\n`;
+      msg += `${R}طلب جديد من مكتبة *على بصيرة*\n\n`;
+      msg += `${R}📚 *الكتاب:* ${activeBookForBorrow.title}\n`;
+      msg += `${R}📝 *نوع الطلب:* ${orderType}\n`;
+      msg += `${R}⏱ *المدة:* ${loanLabel(activeBookForBorrow)}\n\n`;
+      if (borrowerName) msg += `${R}👤 *الاسم:* ${borrowerName}\n`;
+      if (borrowerPhone) msg += `${R}📱 *الجوال:* ${R}${borrowerPhone}${R}\n`;
+      msg += `${R}📍 *الاستلام:* ${pickupMethod}\n\n`;
+      msg += `${R}📅 *تاريخ الطلب:* ${fmtDate(new Date())}\n`;
+      msg += `${R}▶️ *بداية الاستعارة:* ${fmtDate(ld.start)} (${ld.circle.name})\n`;
+      msg += `${R}🔁 *موعد الإرجاع:* ${fmtDate(ld.ret)}\n\n`;
+      msg += `${R}جزاكم الله خيراً ونفع بكم 🤍`;
       return msg;
     }
 
