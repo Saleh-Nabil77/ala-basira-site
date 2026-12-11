@@ -1,0 +1,59 @@
+name: Deploy to Cloudflare
+
+# Every upload to main goes to the STAGING site automatically.
+# To publish to the MAIN site: Actions tab -> "Deploy to Cloudflare" -> Run workflow -> choose "production".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to deploy"
+        type: choice
+        options: [staging, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.event.inputs.target || 'staging' }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ github.event.inputs.target || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare site folder
+        run: |
+          mkdir -p dist
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'dist' --exclude 'README.md' ./ dist/
+          cat > dist/_headers <<'HDR'
+          /*
+            X-Content-Type-Options: nosniff
+            Referrer-Policy: strict-origin-when-cross-origin
+            X-Frame-Options: SAMEORIGIN
+            Permissions-Policy: camera=(), microphone=(), geolocation=()
+          HDR
+          if [ "$TARGET" = "staging" ]; then
+            echo "  X-Robots-Tag: noindex, nofollow" >> dist/_headers
+          fi
+          sed -i 's/^          //' dist/_headers
+          grep -q "SUPABASE_URL" dist/index.html || { echo "::error::index.html lost the database connection (SUPABASE_URL). Fix before deploying."; exit 1; }
+          ls dist | head
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 9d704bc372b4d1fff8a91b20605907f2
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Secret CLOUDFLARE_API_TOKEN is not set yet, skipping deploy."
+            exit 0
+          fi
+          if [ "$TARGET" = "production" ]; then PROJECT=ala-basira; else PROJECT=ala-basira-staging; fi
+          echo "Deploying to $PROJECT"
+          npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-dirty=true
