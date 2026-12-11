@@ -2259,8 +2259,28 @@
       }
     }
 
+    function saveBorrowRequestToDatabase() {
+      if (!activeBookForBorrow) return;
+      const pickup = document.querySelector('input[name="pickupOption"]:checked');
+      let startText = "", periodText = "";
+      try { startText = fmtDate(loanDates(activeBookForBorrow).start); } catch (e) {}
+      try { periodText = loanLabel(activeBookForBorrow); } catch (e) {}
+      dbInsert("book_requests", {
+        book_id: activeBookForBorrow.id,
+        book_title: activeBookForBorrow.title,
+        request_type: activeBookForBorrow.status === "available" ? "borrow" : "reserve",
+        name: document.getElementById("borrowerNameInput").value.trim().slice(0, 120) || null,
+        phone: document.getElementById("borrowerPhoneInput").value.trim().slice(0, 40) || null,
+        pickup: pickup ? pickup.value.slice(0, 120) : null,
+        loan_period: String(periodText).slice(0, 60) || null,
+        start_date: String(startText).slice(0, 60) || null,
+        site: location.hostname
+      });
+    }
+
     function sendWhatsAppBorrowRequest() {
       const encoded = encodeURIComponent(buildWhatsAppRequestMessage());
+      saveBorrowRequestToDatabase();
       notifyLibraryByEmail();
       showToast("جاري فتح محادثة واتساب لإرسال طلب الاستعارة...");
       window.open(`https://wa.me/${LIBRARY_WHATSAPP}?text=${encoded}`, "_blank");
@@ -2295,8 +2315,27 @@
       }
     }
 
+    function collectFormData(form) {
+      const data = {};
+      form.querySelectorAll("input, select, textarea").forEach((el, i) => {
+        if (el.type === "submit" || el.type === "button") return;
+        if ((el.type === "radio" || el.type === "checkbox") && !el.checked) return;
+        let label = "";
+        const wrap = el.closest("div");
+        const lbl = wrap ? wrap.querySelector("label") : null;
+        if (lbl && lbl !== el) label = lbl.textContent.trim();
+        if (!label) label = el.getAttribute("placeholder") || el.name || `field_${i + 1}`;
+        const value = String(el.value || "").trim().slice(0, 1500);
+        if (value) data[label.slice(0, 80)] = value;
+      });
+      return data;
+    }
+
     function submitSimpleModalForm(e, modalId, successMsg) {
       e.preventDefault();
+      const formId = e.target.id || "";
+      const kind = formId === "donateBookForm" ? "donate_book" : formId === "volunteerForm" ? "volunteer" : "feedback";
+      dbInsert("submissions", { kind, data: collectFormData(e.target), site: location.hostname });
       closeModal(modalId);
       e.target.reset();
       showToast(successMsg);
@@ -2451,6 +2490,59 @@
       }
     }
 
+    // ---------------- 15b. قاعدة البيانات (Supabase) ----------------
+    const SUPABASE_URL = "https://jzztulsibsgkncmksdoh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_E2eD9up0YnCtTGPKDjZwqQ_wz0pADhw"; // مفتاح عام (publishable) — آمن في الصفحة
+
+    function dbInsert(table, row) {
+      try {
+        return fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+          body: JSON.stringify(row),
+          keepalive: true
+        }).then(r => { if (!r.ok) console.warn("db insert failed", table, r.status); return r.ok; })
+          .catch(err => { console.warn("db insert error", table, err); return false; });
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    }
+
+    // تحميل الكتب من قاعدة البيانات؛ إذا فشل يبقى الموقع على القائمة المكتوبة في الصفحة
+    async function loadBooksFromDatabase() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/books?select=*&order=sort.asc`, { headers: { "apikey": SUPABASE_KEY } });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const mapped = rows.map(r => ({
+          id: r.id,
+          title: r.title,
+          author: r.author || "",
+          category: r.category || "",
+          pages: r.pages || "",
+          status: r.status || "available",
+          copies: r.copies ?? 1,
+          shortSummary: r.short_summary || "",
+          fullSummary: r.full_summary || r.short_summary || "",
+          gradient: r.gradient || "linear-gradient(135deg, #25492f 0%, #2B422B 100%)",
+          goldAccent: r.gold_accent || "#F5E6C4",
+          img: r.img || "",
+          loanWeeks: r.loan_weeks || 2,
+          loanDays: (r.loan_weeks || 2) * 7
+        }));
+        booksCatalog.splice(0, booksCatalog.length, ...mapped);
+        const availableCount = booksCatalog.filter(b => b.status === "available").length;
+        const sidebarBadge = document.getElementById("availableBadgeSidebar");
+        if (sidebarBadge) sidebarBadge.textContent = `${availableCount} متاح`;
+        renderHomeHorizontalCarousel();
+        renderCategoryFilters();
+        renderLibraryGrid();
+      } catch (e) {
+        console.warn("books: using the built-in list", e);
+      }
+    }
+
     // ---------------- 16. التهيئة الأولية عند تحميل الصفحة ----------------
     window.onload = function () {
       initTheme();
@@ -2469,6 +2561,7 @@
       loadSelectedLessonNote();
       renderCategoryFilters();
       renderLibraryGrid();
+      loadBooksFromDatabase();
     };
   
     // حركة بطيئة لخلفية المكتبة (Parallax): تنزل بنصف سرعة الصفحة
