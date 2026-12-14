@@ -2587,7 +2587,9 @@
           loanWeeks: r.loan_weeks || 2,
           loanDays: (r.loan_weeks || 2) * 7
         }));
-        booksCatalog.splice(0, booksCatalog.length, ...mapped);
+        // كتب موجودة في الصفحة وليست بعد في قاعدة البيانات تبقى ظاهرة
+        const extraLocal = booksCatalog.filter(b => !mapped.some(m => m.id === b.id));
+        booksCatalog.splice(0, booksCatalog.length, ...mapped, ...extraLocal);
         const availableCount = booksCatalog.filter(b => b.status === "available").length;
         const sidebarBadge = document.getElementById("availableBadgeSidebar");
         if (sidebarBadge) sidebarBadge.textContent = `${availableCount} متاح`;
