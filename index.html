@@ -1297,6 +1297,14 @@
           <div class="theme-card-alt rounded-2xl p-4">
             <div id="accountName" class="font-bold text-base sm:text-lg theme-text"></div>
             <div id="accountEmail" class="text-sm theme-muted mt-0.5" dir="ltr" style="text-align:right"></div>
+            <button type="button" id="editNameBtn" onclick="toggleNameEdit(true)" class="mt-2 text-xs sm:text-sm font-bold underline cursor-pointer theme-text">تعديل الاسم</button>
+            <form id="nameEditForm" class="hidden mt-3 space-y-2" onsubmit="saveAccountName(event)">
+              <input id="nameEditInput" type="text" maxlength="120" required class="theme-input w-full px-4 py-3 rounded-xl text-sm sm:text-base text-right" placeholder="الاسم الكامل">
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl btn-brand text-sm font-bold cursor-pointer">حفظ</button>
+                <button type="button" onclick="toggleNameEdit(false)" class="flex-1 py-2.5 rounded-xl border theme-border theme-text text-sm font-bold cursor-pointer">إلغاء</button>
+              </div>
+            </form>
           </div>
           <div>
             <div class="font-bold text-sm sm:text-base theme-text mb-2">📚 كتبي</div>
@@ -2854,6 +2862,28 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", !currentIsAdmin);
       });
+    }
+
+    function toggleNameEdit(show) {
+      const f = document.getElementById("nameEditForm"), btn = document.getElementById("editNameBtn");
+      if (!f) return;
+      f.classList.toggle("hidden", !show);
+      if (btn) btn.classList.toggle("hidden", !!show);
+      if (show) { const i = document.getElementById("nameEditInput"); i.value = userDisplayName(currentUser); i.focus(); }
+    }
+
+    async function saveAccountName(e) {
+      e.preventDefault();
+      if (!sb || !currentUser) return;
+      const name = document.getElementById("nameEditInput").value.trim().slice(0, 120);
+      if (!name) return;
+      const { data, error } = await sb.auth.updateUser({ data: { full_name: name } });
+      if (error) { showToast("تعذر حفظ الاسم، حاول مرة أخرى"); return; }
+      if (data && data.user) currentUser = data.user;
+      try { await sb.from("profiles").update({ full_name: name }).eq("id", currentUser.id); } catch (err) {}
+      toggleNameEdit(false);
+      refreshAuthUI();
+      showToast("تم تحديث الاسم");
     }
 
     function fillBorrowerFromAccount() {
