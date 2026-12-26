@@ -1362,6 +1362,12 @@
                      placeholder="05xxxxxxxx" dir="ltr"
                      class="theme-input w-full px-4 py-3 rounded-xl text-sm sm:text-base text-right">
             </div>
+            <div class="sm:col-span-2">
+              <label for="borrowerLocationInput" class="block text-sm font-semibold theme-muted mb-1.5"><i data-ic="map-pin" class="field-ic"></i>موقع السكن (الحي والمدينة، أو رابط الموقع)</label>
+              <input type="text" id="borrowerLocationInput" oninput="refreshWhatsAppPreview()"
+                     placeholder="مثال: حي الفيحاء، جدة"
+                     class="theme-input w-full px-4 py-3 rounded-xl text-sm sm:text-base">
+            </div>
           </div>
         </div>
 
@@ -2422,6 +2428,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       if (!activeBookForBorrow) return "";
       const borrowerName = document.getElementById("borrowerNameInput").value.trim();
       const borrowerPhone = document.getElementById("borrowerPhoneInput").value.trim();
+      const borrowerLocation = document.getElementById("borrowerLocationInput").value.trim();
       const pickupMethod = document.querySelector('input[name="pickupOption"]:checked').value;
       const orderType = activeBookForBorrow.status === "available" ? "طلب استعارة كتاب" : "طلب حجز مسبق لكتاب";
 
@@ -2435,6 +2442,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       msg += `${R}💰 *المبلغ المسترد:* ${loanAmountText(activeBookForBorrow)}\n\n`;
       if (borrowerName) msg += `${R}👤 *الاسم:* ${borrowerName}\n`;
       if (borrowerPhone) msg += `${R}📱 *الجوال:* ${R}${borrowerPhone}${R}\n`;
+      if (borrowerLocation) msg += `${R}🏠 *موقع السكن:* ${borrowerLocation}\n`;
       msg += `${R}📍 *الاستلام:* ${pickupMethod}\n\n`;
       msg += `${R}📅 *تاريخ الطلب:* ${fmtDate(new Date())}\n`;
       msg += `${R}▶️ *بداية الاستعارة:* ${fmtDate(ld.start)} (${ld.circle.name})\n`;
@@ -2477,6 +2485,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
         "نوع الطلب": isAvailable ? "استعارة" : "حجز مسبق",
         "الاسم": document.getElementById("borrowerNameInput").value.trim() || "-",
         "رقم الجوال": document.getElementById("borrowerPhoneInput").value.trim() || "-",
+        "موقع السكن": document.getElementById("borrowerLocationInput").value.trim() || "-",
         "طريقة الاستلام": pickup ? pickup.value : "-",
         "مدة الاستعارة": loanLabel(activeBookForBorrow),
         "المبلغ المسترد": loanAmountText(activeBookForBorrow),
@@ -2516,17 +2525,24 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
         start_date: String(startText).slice(0, 60) || null,
         site: location.hostname
       };
-      // يُحفظ المبلغ مع الطلب؛ وإن لم يُضَف العمود بعد في قاعدة البيانات نحفظ الطلب بدونه
-      sb.from("book_requests").insert({ ...row, loan_amount: amountText || null }).then(({ error }) => {
+      // يُحفظ المبلغ وموقع السكن مع الطلب؛ وإن لم تُضَف الأعمدة بعد في قاعدة البيانات نحفظ الطلب بدونها
+      const residence = document.getElementById("borrowerLocationInput").value.trim().slice(0, 200) || null;
+      sb.from("book_requests").insert({ ...row, loan_amount: amountText || null, residence }).then(({ error }) => {
         if (!error) return;
         console.warn("request save failed", error.message);
-        if (/loan_amount|permission|column/i.test(error.message)) {
+        if (/loan_amount|residence|permission|column/i.test(error.message)) {
           sb.from("book_requests").insert(row).then(({ error: e2 }) => { if (e2) console.warn("request save failed", e2.message); });
         }
       });
     }
 
     function sendWhatsAppBorrowRequest() {
+      const locInput = document.getElementById("borrowerLocationInput");
+      if (locInput && !locInput.value.trim()) {
+        showToast("فضلاً اكتب موقع سكنك قبل الإرسال");
+        locInput.focus();
+        return;
+      }
       const encoded = encodeURIComponent(buildWhatsAppRequestMessage());
       saveBorrowRequestToDatabase();
       notifyLibraryByEmail();
