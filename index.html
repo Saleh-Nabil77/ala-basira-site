@@ -1407,8 +1407,12 @@
         </div>
 
         <!-- ملاحظة: الدفع والاتفاق عبر واتساب -->
-        <div class="p-4 rounded-2xl theme-card-alt text-sm sm:text-base leading-relaxed theme-text">
-          نتفق معك على المبلغ وطريقة الدفع والتسليم عبر واتساب بعد إرسال الطلب.
+        <div class="p-4 rounded-2xl theme-card-alt text-sm sm:text-base leading-relaxed theme-text text-center">
+          <div class="font-bold mb-1">طريقة الدفع</div>
+          <div id="payAmountNote" class="mb-2"></div>
+          <div class="mb-2">ادفع المبلغ عبر Touch 'n Go بمسح الرمز التالي (من أي تطبيق بنكي أو محفظة).</div>
+          <img src="pay-qr.jpg" alt="رمز الدفع Touch 'n Go" loading="lazy" style="width:min(260px,70%);margin:0 auto;border-radius:16px;display:block">
+          <div class="mt-3 font-bold">بعد الدفع أرسل صورة الإيصال في محادثة الواتساب بعد إرسال الطلب.</div>
         </div>
 
         <!-- الخطوة 4: معاينة حية لرسالة واتساب الجاهزة -->
@@ -2442,6 +2446,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       msg += `${R}📅 *تاريخ الطلب:* ${fmtDate(new Date())}\n`;
       msg += `${R}▶️ *بداية الاستعارة:* ${fmtDate(ld.start)} (${ld.circle.name})\n`;
       msg += `${R}🔁 *موعد الإرجاع:* ${fmtDate(ld.ret)}\n\n`;
+      msg += `${R}💳 *الدفع:* عبر Touch 'n Go، وسأرسل صورة الإيصال في هذه المحادثة بعد التحويل ✅\n\n`;
       msg += `${R}جزاكم الله خيراً ونفع بكم 🤍`;
       return msg;
     }
@@ -2451,6 +2456,8 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       if (!box || !activeBookForBorrow) return;
       const nm = (document.getElementById("borrowerNameInput").value || "").trim();
       const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+      const pn = document.getElementById("payAmountNote");
+      if (pn) pn.innerHTML = "المبلغ المطلوب: <b>" + loanAmount(activeBookForBorrow) + " رنقت</b> (يُرَدّ عند إرجاع الكتاب)";
       box.innerHTML = ic("user","ic-lg") + " <b>المستعير:</b> " + (nm ? esc(nm) : "—") +
         "<br>" + ic("timer","ic-lg") + " <b>مدة الاستعارة:</b> " + loanLabel(activeBookForBorrow) +
         "<br>" + ic("tag","ic-lg") + " <b>المبلغ المسترد:</b> " + loanAmountText(activeBookForBorrow);
