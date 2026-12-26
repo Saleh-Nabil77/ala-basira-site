@@ -1988,8 +1988,8 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       return { start: st.date, ret: ret, circle: st.circle };
     }
     function loanLabel(b) { return ({1:"أسبوع واحد",2:"أسبوعان",3:"شهر (4 أسابيع)",4:"شهر (4 أسابيع)"})[b.loanWeeks] || "أسبوعان"; }
-    // المبلغ المسترد (رنقت) حسب المدة: أسبوع 15، أسبوعان 25، شهر 35
-    function loanAmount(b) { return b.loanWeeks <= 1 ? 15 : (b.loanWeeks === 2 ? 25 : 35); }
+    // المبلغ المسترد (رنقت) حسب المدة: أسبوع 5، أسبوعان 10، شهر 15
+    function loanAmount(b) { return b.loanWeeks <= 1 ? 5 : (b.loanWeeks === 2 ? 10 : 15); }
     function loanAmountText(b) { return loanAmount(b) + " رنقت (تُرجَع عند إرجاع الكتاب)"; }
 
     // ---------------- 8. التنقل بين التبويبات الثلاثة (صفحة رئيسية / الحلقات / استعارة الكتب) ----------------
