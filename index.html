@@ -429,24 +429,24 @@
 
 
     /* ألوان الأيقونات */
-    .ic-calendar { color:#2563eb; }
-    html.dark .ic-calendar { color:#7fb0ff; }
-    .ic-calendar-check { color:#2563eb; }
-    html.dark .ic-calendar-check { color:#7fb0ff; }
-    .ic-clock { color:#d97706; }
-    html.dark .ic-clock { color:#fbbf5a; }
-    .ic-map-pin { color:#dc2626; }
-    html.dark .ic-map-pin { color:#ff8a8a; }
+    .ic-calendar { color:#1f7a3f; }
+    html.dark .ic-calendar { color:#7fe0a0; }
+    .ic-calendar-check { color:#1f7a3f; }
+    html.dark .ic-calendar-check { color:#7fe0a0; }
+    .ic-clock { color:#1f7a3f; }
+    html.dark .ic-clock { color:#7fe0a0; }
+    .ic-map-pin { color:#1f7a3f; }
+    html.dark .ic-map-pin { color:#7fe0a0; }
     .ic-user { color:#1f7a3f; }
     html.dark .ic-user { color:#7fe0a0; }
-    .ic-users { color:#7c3aed; }
-    html.dark .ic-users { color:#c0a2ff; }
-    .ic-phone { color:#0d9488; }
-    html.dark .ic-phone { color:#5eead4; }
-    .ic-tag { color:#9333ea; }
-    html.dark .ic-tag { color:#d6a4ff; }
-    .ic-timer { color:#ea580c; }
-    html.dark .ic-timer { color:#ffb070; }
+    .ic-users { color:#1f7a3f; }
+    html.dark .ic-users { color:#7fe0a0; }
+    .ic-phone { color:#1f7a3f; }
+    html.dark .ic-phone { color:#7fe0a0; }
+    .ic-tag { color:#1f7a3f; }
+    html.dark .ic-tag { color:#7fe0a0; }
+    .ic-timer { color:#1f7a3f; }
+    html.dark .ic-timer { color:#7fe0a0; }
     .ic-copy { color:#475569; }
     html.dark .ic-copy { color:#cbd5e1; }
     .ic-check-circle { color:#16a34a; }
@@ -805,7 +805,7 @@
             <p class="lib-hero-kicker" id="heroKicker">حلقات دعوية أسبوعية ومكتبة وقفية للاستعارة</p>
             <div class="hero-slide is-on" data-k="حلقات دعوية أسبوعية ومكتبة وقفية للاستعارة">
               <h1 class="lib-hero-title home-verse">﴿قُلْ هَٰذِهِ سَبِيلِي أَدْعُو إِلَى اللَّهِ ۚ <span>عَلَىٰ بَصِيرَةٍ</span>﴾</h1>
-              <p class="lib-hero-desc">اجلس بنا نؤمن ساعة: مجالس علم أسبوعية، ومكتبة وقفية تستعير منها مجاناً.</p>
+              <p class="lib-hero-desc">اجلس بنا نؤمن ساعة: مجالس علم أسبوعية، ومكتبة وقفية تستعير منها.</p>
             </div>
             <div class="hero-slide" data-k="📢 الحلقة القادمة" id="heroNext">
               <h2 class="lib-hero-title hero-next-title" id="heroNextTitle"></h2>
@@ -897,7 +897,7 @@
         <div class="flex items-end justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold theme-text">مختارات المكتبة</h2>
-            <p class="text-sm sm:text-base theme-muted mt-1">مرّر لاختيار كتاب واستعره مجاناً</p>
+            <p class="text-sm sm:text-base theme-muted mt-1">مرّر لاختيار كتاب واستعره</p>
           </div>
 
           <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -1048,7 +1048,7 @@
             <p class="lib-hero-kicker">تصفّح واستعر</p>
             <h2 class="lib-hero-title">المكتبة</h2>
             <p class="lib-hero-sub">مكتبة على بصيرة الوقفية</p>
-            <p class="lib-hero-desc">تصفّح جميع كتب المكتبة في مساحة هادئة ومنظمة، واستعر ما يناسبك مجاناً مع الاستلام شخصياً أو من الحلقة أو من مسجد الجامعة.</p>
+            <p class="lib-hero-desc">تصفّح جميع كتب المكتبة في مساحة هادئة ومنظمة، واستعر ما يناسبك مع الاستلام شخصياً أو من الحلقة أو من مسجد الجامعة.</p>
           </div>
         </div>
       </div>
@@ -1347,6 +1347,7 @@
         <!-- الخطوة 1: بيانات المستعير -->
         <div class="space-y-3">
           <label class="block text-sm sm:text-base font-bold theme-text"><span class="step-h"><span class="num">1</span><span>بيانات المستعير</span></span></label>
+          <div class="loan-note text-right mb-3" id="borrowSummaryBox"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label for="borrowerNameInput" class="block text-sm font-semibold theme-muted mb-1.5"><i data-ic="user" class="field-ic"></i>اسم المستعير</label>
@@ -1957,7 +1958,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
 
     // مدة الاستعارة بالأسابيع حسب حجم الكتاب التقريبي: حتى ~150 صفحة = 1، حتى ~300 = 2، حتى ~500 = 3، أكبر = 4 (شهر)
     const LOAN_WEEKS = {120: 3, 121: 3, 122: 2, 123: 4, 124: 4, 125: 3, 126: 3, 127: 3, 128: 2, 129: 2, 130: 2, 131: 1, 132: 2, 133: 2, 134: 2, 135: 2, 136: 2, 137: 2, 138: 2, 139: 3, 140: 2, 141: 2, 142: 1, 143: 2, 144: 2, 145: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 1, 9: 2, 10: 3, 11: 4, 12: 4, 13: 2, 14: 1, 15: 2, 16: 4, 17: 2, 18: 3, 19: 4, 20: 2, 21: 3, 22: 3, 23: 4, 24: 2, 25: 2, 26: 1, 27: 3, 28: 1, 29: 2, 30: 3, 31: 3, 32: 3, 33: 1, 34: 2, 35: 1, 36: 2, 37: 3, 38: 2, 39: 3, 40: 3, 41: 1, 42: 3, 43: 3, 44: 4, 45: 4, 46: 4, 47: 2, 48: 2, 49: 2, 50: 3, 51: 2, 52: 4, 53: 4, 54: 2, 55: 2, 56: 2, 57: 4, 58: 2, 59: 2, 60: 4, 61: 4, 62: 4, 63: 2, 64: 2, 65: 3, 66: 2, 67: 1, 68: 2, 69: 2, 70: 3, 71: 2, 72: 3, 73: 2, 74: 2, 75: 4, 76: 2, 77: 4, 78: 2, 79: 2, 80: 3, 81: 3, 82: 2, 83: 2, 84: 3, 85: 2, 86: 2, 87: 2, 88: 2, 89: 1, 90: 4, 91: 2, 92: 2, 93: 4, 94: 1, 95: 2, 96: 2, 97: 2, 98: 1, 99: 2, 100: 2, 101: 1, 102: 1, 103: 1, 104: 1, 105: 1, 106: 1, 107: 1, 108: 1, 109: 1, 110: 2, 111: 2, 112: 2, 113: 2, 114: 2, 115: 2, 116: 2, 117: 1, 118: 1, 119: 1};
-    booksCatalog.forEach(b => { b.loanWeeks = LOAN_WEEKS[b.id] || 2; b.loanDays = b.loanWeeks * 7; });
+    booksCatalog.forEach(b => { let w = LOAN_WEEKS[b.id] || 2; if (w === 3) w = 4; b.loanWeeks = w; b.loanDays = b.loanWeeks * 7; });
 
     // ---- مواعيد الحلقات: بداية الاستعارة تكون من الحلقة (الثلاثاء أو الجمعة) ----
     const HALAQAT = [
@@ -1981,7 +1982,10 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       const st = nextHalaqaStart(); const ret = new Date(st.date.getFullYear(), st.date.getMonth(), st.date.getDate() + book.loanDays);
       return { start: st.date, ret: ret, circle: st.circle };
     }
-    function loanLabel(b) { return ({1:"أسبوع واحد",2:"أسبوعان",3:"ثلاثة أسابيع",4:"شهر (4 أسابيع)"})[b.loanWeeks] || "أسبوعان"; }
+    function loanLabel(b) { return ({1:"أسبوع واحد",2:"أسبوعان",3:"شهر (4 أسابيع)",4:"شهر (4 أسابيع)"})[b.loanWeeks] || "أسبوعان"; }
+    // المبلغ المسترد (رنقت) حسب المدة: أسبوع 15، أسبوعان 25، شهر 35
+    function loanAmount(b) { return b.loanWeeks <= 1 ? 15 : (b.loanWeeks === 2 ? 25 : 35); }
+    function loanAmountText(b) { return loanAmount(b) + " رنقت (تُرجَع عند إرجاع الكتاب)"; }
 
     // ---------------- 8. التنقل بين التبويبات الثلاثة (صفحة رئيسية / الحلقات / استعارة الكتب) ----------------
     let selectedCategory = "الكل";
@@ -2098,7 +2102,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
             <p class="text-sm theme-muted leading-relaxed line-clamp-3">
               ${book.shortSummary}
             </p>
-            <p class="loan-chip">${ic("timer")} مدة الاستعارة: ${loanLabel(book)}</p>
+            <p class="loan-chip">${ic("timer")} مدة الاستعارة: ${loanLabel(book)} · ${loanAmount(book)} رنقت</p>
           </div>
 
           <button type="button"
@@ -2378,7 +2382,8 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       { const pg = document.getElementById("modalBookPages"); const cp = book.copies > 1 ? (book.copies === 2 ? "نسختان" : book.copies + " نسخ") : ""; pg.innerHTML = ic("copy") + " " + (book.pages || cp); pg.style.display = (book.pages || cp) ? "" : "none"; }
       document.getElementById("modalBookTitle").textContent = book.title;
       { const ld = loanDates(book); document.getElementById("borrowStartNote").innerHTML = ic("calendar-check","ic-lg") + " <b>تبدأ الاستعارة يوم الثلاثاء أو الجمعة من الحلقة.</b> أقرب موعد: <b>" + fmtDate(ld.start) + "</b> (" + ld.circle.name + " — " + ld.circle.place + ")، والإرجاع في <b>" + fmtDate(ld.ret) + "</b>."; }
-      document.getElementById("modalBookLoan").innerHTML = ic("timer") + " مدة الاستعارة: " + loanLabel(book);
+      document.getElementById("modalBookLoan").innerHTML = ic("timer") + " مدة الاستعارة: " + loanLabel(book) + " · " + loanAmountText(book);
+      try { updateBorrowSummary(); } catch (e) {}
       document.getElementById("modalBookAuthor").innerHTML = ic("user") + " " + book.author;
       document.getElementById("modalBookSummary").textContent = book.fullSummary;
 
@@ -2421,7 +2426,8 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       msg += `${R}طلب جديد من مكتبة *على بصيرة*\n\n`;
       msg += `${R}📚 *الكتاب:* ${activeBookForBorrow.title}\n`;
       msg += `${R}📝 *نوع الطلب:* ${orderType}\n`;
-      msg += `${R}⏱ *المدة:* ${loanLabel(activeBookForBorrow)}\n\n`;
+      msg += `${R}⏱ *المدة:* ${loanLabel(activeBookForBorrow)}\n`;
+      msg += `${R}💰 *المبلغ المسترد:* ${loanAmountText(activeBookForBorrow)}\n\n`;
       if (borrowerName) msg += `${R}👤 *الاسم:* ${borrowerName}\n`;
       if (borrowerPhone) msg += `${R}📱 *الجوال:* ${R}${borrowerPhone}${R}\n`;
       msg += `${R}📍 *الاستلام:* ${pickupMethod}\n\n`;
@@ -2432,7 +2438,17 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       return msg;
     }
 
+    function updateBorrowSummary() {
+      const box = document.getElementById("borrowSummaryBox");
+      if (!box || !activeBookForBorrow) return;
+      const nm = (document.getElementById("borrowerNameInput").value || "").trim();
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+      box.innerHTML = ic("user","ic-lg") + " <b>المستعير:</b> " + (nm ? esc(nm) : "—") +
+        "<br>" + ic("timer","ic-lg") + " <b>مدة الاستعارة:</b> " + loanLabel(activeBookForBorrow) +
+        "<br>" + ic("tag","ic-lg") + " <b>المبلغ المسترد:</b> " + loanAmountText(activeBookForBorrow);
+    }
     function refreshWhatsAppPreview() {
+      try { updateBorrowSummary(); } catch (e) {}
       document.getElementById("waPreviewBox").textContent = buildWhatsAppRequestMessage();
     }
 
@@ -2455,6 +2471,7 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
         "رقم الجوال": document.getElementById("borrowerPhoneInput").value.trim() || "-",
         "طريقة الاستلام": pickup ? pickup.value : "-",
         "مدة الاستعارة": loanLabel(activeBookForBorrow),
+        "المبلغ المسترد": loanAmountText(activeBookForBorrow),
         "تاريخ البدء": fmtDate(loanDates(activeBookForBorrow).start),
         "الوقت": new Date().toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur" }),
         "الموقع": location.hostname
@@ -2734,8 +2751,8 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
           gradient: r.gradient || "linear-gradient(135deg, #25492f 0%, #2B422B 100%)",
           goldAccent: r.gold_accent || "#F5E6C4",
           img: r.img || "",
-          loanWeeks: r.loan_weeks || 2,
-          loanDays: (r.loan_weeks || 2) * 7
+          loanWeeks: (r.loan_weeks === 3 ? 4 : (r.loan_weeks || 2)),
+          loanDays: (r.loan_weeks === 3 ? 4 : (r.loan_weeks || 2)) * 7
         }));
         // كتب موجودة في الصفحة وليست بعد في قاعدة البيانات تبقى ظاهرة
         const extraLocal = booksCatalog.filter(b => !mapped.some(m => m.id === b.id));
