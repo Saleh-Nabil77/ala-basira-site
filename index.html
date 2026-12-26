@@ -2495,7 +2495,9 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
       try { startText = fmtDate(loanDates(activeBookForBorrow).start); } catch (e) {}
       try { periodText = loanLabel(activeBookForBorrow); } catch (e) {}
       if (!sb || !currentUser) return;
-      sb.from("book_requests").insert({
+      let amountText = "";
+      try { amountText = loanAmount(activeBookForBorrow) + " رنقت"; } catch (e) {}
+      const row = {
         book_id: activeBookForBorrow.id,
         book_title: activeBookForBorrow.title,
         request_type: activeBookForBorrow.status === "available" ? "borrow" : "reserve",
@@ -2505,7 +2507,15 @@ document.addEventListener('DOMContentLoaded', function () { hydrateIcons(); });
         loan_period: String(periodText).slice(0, 60) || null,
         start_date: String(startText).slice(0, 60) || null,
         site: location.hostname
-      }).then(({ error }) => { if (error) console.warn("request save failed", error.message); });
+      };
+      // يُحفظ المبلغ مع الطلب؛ وإن لم يُضَف العمود بعد في قاعدة البيانات نحفظ الطلب بدونه
+      sb.from("book_requests").insert({ ...row, loan_amount: amountText || null }).then(({ error }) => {
+        if (!error) return;
+        console.warn("request save failed", error.message);
+        if (/loan_amount|permission|column/i.test(error.message)) {
+          sb.from("book_requests").insert(row).then(({ error: e2 }) => { if (e2) console.warn("request save failed", e2.message); });
+        }
+      });
     }
 
     function sendWhatsAppBorrowRequest() {

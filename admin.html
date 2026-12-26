@@ -339,7 +339,7 @@
       .sort((a, b) => new Date(a.due_at || 8e15) - new Date(b.due_at || 8e15));
     $("loanBody").innerHTML = rows.length ? rows.map(r => { const t = timeLeft(r.due_at); return `<tr>
       <td>${nameLink(r)}<div>${waLink(borrowerPhone(r))}</div></td>
-      <td><b>${esc(r.book_title)}</b></td>
+      <td><b>${esc(r.book_title)}</b><div class="small">${esc(r.loan_period || "")}${r.loan_amount ? " · المبلغ المسترد: " + esc(r.loan_amount) : ""}</div></td>
       <td class="small">${fmtDay(r.handed_over_at)}</td>
       <td><input type="date" value="${toDateInput(r.due_at)}" onchange="setDue('${r.id}', this.value, this)"></td>
       <td><span class="left ${t.cls}">${t.text}</span></td>
@@ -395,7 +395,7 @@
       const opts = Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === r.status ? "selected" : ""}>${v}</option>`).join("");
       return `<tr>
         <td class="small">${fmt(r.created_at)}</td>
-        <td><b>${esc(r.book_title)}</b><div class="small">${esc(r.loan_period || "")}</div></td>
+        <td><b>${esc(r.book_title)}</b><div class="small">${esc(r.loan_period || "")}${r.loan_amount ? " · المبلغ المسترد: " + esc(r.loan_amount) : ""}</div></td>
         <td>${r.request_type === "reserve" ? "حجز مسبق" : "استعارة"}</td>
         <td>${nameLink(r)}<div>${waLink(r.phone || (mem && mem.phone))}</div><div class="small" dir="ltr" style="text-align:right">${esc(mem ? mem.email : "")}</div></td>
         <td class="small">${esc(r.pickup || "")}<br>${esc(r.start_date || "")}</td>
